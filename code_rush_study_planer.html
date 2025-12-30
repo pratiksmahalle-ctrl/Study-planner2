@@ -1,0 +1,307 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kits Study Planner | Professional Prep</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-content">
+            <span class="logo">Kits<b>StudyPlanner</b></span>
+            <button id="theme-toggle" class="btn-secondary">🌓 Toggle Theme</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header class="quote-card">
+            <p id="quote-text">"Success is the sum of small efforts, repeated day in and day out."</p>
+            <small id="quote-author">- Robert Collier</small>
+        </header>
+
+        <section class="card">
+            <h2>Create Your Schedule</h2>
+            <form id="study-form">
+                <div class="form-group">
+                    <label for="studentName">Student Name</label>
+                    <input type="text" id="studentName" placeholder="Enter your name e.g Raj Khanna" required>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="examDate">Exam Date</label>
+                        <input type="date" id="examDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dailyHours">Daily Study Hours</label>
+                        <input type="number" id="dailyHours" min="1" max="16" step="0.5" placeholder="e.g. 6" required>
+                    </div>
+                </div>
+
+                <div id="subjects-container">
+                    <label>Subjects & Difficulty Level</label>
+                    <div class="subject-input-row">
+                        <input type="text" class="subject-name" placeholder="Subject Name (e.g. Math)" required>
+                        <select class="subject-difficulty">
+                            <option value="1">Easy</option>
+                            <option value="2" selected>Medium</option>
+                            <option value="3">Hard</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="add-subject" class="btn-outline">+ Add Another Subject</button>
+                    <button type="submit" class="btn-primary">Generate My Plan</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="progress-section" class="card hidden">
+            <h3>Countdown to Excellence</h3>
+            <div class="progress-bar-container">
+                <div id="progress-fill"></div>
+            </div>
+            <p id="days-count" class="text-sub"></p>
+        </section>
+
+        <section id="output-section" class="card hidden">
+            <div class="table-controls">
+                <h3>Your Personalized Timetable</h3>
+                <button id="download-pdf" class="btn-secondary">Download as PDF</button>
+            </div>
+            <div id="timetable-wrapper">
+                <table id="timetable">
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Subject</th>
+                            <th>Time Allocation</th>
+                            <th>Recommended Focus</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timetable-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html><style>:root {
+    --primary: #0f9d58; /* Kits Brand Green */
+    --primary-hover: #0b8043;
+    --bg-light: #f8f9fa;
+    --text-main: #202124;
+    --text-sub: #5f6368;
+    --card-bg: #ffffff;
+    --border: #dadce0;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15);
+}
+
+[data-theme='dark'] {
+    --bg-light: #121212;
+    --text-main: #e8eaed;
+    --text-sub: #9aa0a6;
+    --card-bg: #1e1e1e;
+    --border: #3c4043;
+    --shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-main);
+    transition: all 0.3s ease;
+}
+
+.container { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+
+/* Navbar */
+.navbar {
+    background: var(--card-bg);
+    padding: 1rem 2rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+}
+.nav-content {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.logo { font-size: 1.4rem; color: var(--primary); letter-spacing: -0.5px; }
+.logo b { color: var(--text-main); }
+
+/* Quotes Section */
+.quote-card {
+    text-align: center; margin-bottom: 2rem; 
+    padding: 1.5rem; border-left: 4px solid var(--primary);
+    background: var(--card-bg); border-radius: var(--radius);
+}
+#quote-text { font-style: italic; font-size: 1.1rem; color: var(--text-main); }
+
+/* Components */
+.card {
+    background: var(--card-bg);
+    padding: 2.5rem; border-radius: var(--radius);
+    box-shadow: var(--shadow); margin-bottom: 2rem;
+}
+
+.hidden { display: none; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+.form-group { margin-bottom: 1.5rem; }
+label { display: block; font-weight: 500; margin-bottom: 0.6rem; font-size: 0.9rem; }
+
+input, select {
+    width: 100%; padding: 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 6px; background: transparent; color: inherit;
+    font-size: 1rem; outline: none;
+}
+
+input:focus { border: 2px solid var(--primary); }
+
+.subject-input-row { display: flex; gap: 0.8rem; margin-bottom: 0.8rem; }
+
+/* Buttons */
+button { cursor: pointer; border-radius: 6px; font-weight: 500; transition: 0.2s; border: none; }
+.btn-primary { 
+    background: var(--primary); color: white; padding: 1rem; 
+    width: 100%; font-size: 1rem; margin-top: 1rem;
+}
+.btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+.btn-outline { 
+    background: transparent; border: 1.5px solid var(--primary); 
+    color: var(--primary); padding: 0.8rem; width: 100%;
+}
+.btn-secondary { background: var(--border); color: var(--text-main); padding: 0.5rem 1rem; }
+
+/* Progress Bar */
+.progress-bar-container {
+    background: #e0e0e0; height: 10px; border-radius: 5px; margin: 15px 0;
+}
+#progress-fill { background: var(--primary); width: 0%; height: 100%; transition: 1.5s ease; border-radius: 5px; }
+
+/* Table Styling */
+.table-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 15px; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: rgba(15, 157, 88, 0.1); color: var(--primary); font-weight: 700; }
+
+@media (max-width: 600px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .subject-input-row { flex-direction: column; }
+}</style><script>document.addEventListener('DOMContentLoaded', () => {
+    const studyForm = document.getElementById('study-form');
+    const subjectsContainer = document.getElementById('subjects-container');
+    const addSubjectBtn = document.getElementById('add-subject');
+    const themeToggle = document.getElementById('theme-toggle');
+
+    // Theme Management
+    themeToggle.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    });
+
+    // Subject Management
+    addSubjectBtn.addEventListener('click', () => {
+        const row = document.createElement('div');
+        row.className = 'subject-input-row';
+        row.innerHTML = `
+            <input type="text" class="subject-name" placeholder="Subject Name" required>
+            <select class="subject-difficulty">
+                <option value="1">Easy</option>
+                <option value="2" selected>Medium</option>
+                <option value="3">Hard</option>
+            </select>
+        `;
+        subjectsContainer.appendChild(row);
+    });
+
+    // Form Logic
+    studyForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const name = document.getElementById('studentName').value;
+        const examDate = new Date(document.getElementById('examDate').value);
+        const dailyHrs = parseFloat(document.getElementById('dailyHours').value);
+        const today = new Date();
+        
+        // Date Logic
+        const diffDays = Math.ceil((examDate - today) / (1000 * 60 * 60 * 24));
+        if (diffDays <= 0) {
+            alert("The exam date must be in the future!");
+            return;
+        }
+
+        // Gather Subjects and Calculate Weights
+        const rows = document.querySelectorAll('.subject-input-row');
+        let subjects = [];
+        let totalWeight = 0;
+
+        rows.forEach(row => {
+            const weight = parseInt(row.querySelector('.subject-difficulty').value);
+            subjects.push({
+                name: row.querySelector('.subject-name').value,
+                weight: weight
+            });
+            totalWeight += weight;
+        });
+
+        // Update Progress Bar (assuming a 30-day prep standard)
+        document.getElementById('progress-section').classList.remove('hidden');
+        const progress = Math.min(100, Math.max(0, (1 - (diffDays / 30)) * 100));
+        document.getElementById('progress-fill').style.width = `${progress || 10}%`;
+        document.getElementById('days-count').innerText = `${diffDays} days to go. Every hour counts, ${name}!`;
+
+        // Generate Timetable
+        renderTable(subjects, totalWeight, dailyHrs, diffDays);
+    });
+
+    function renderTable(subjects, totalWeight, dailyHrs, totalDays) {
+        const tbody = document.getElementById('timetable-body');
+        tbody.innerHTML = '';
+        
+        // Show up to 7 days of planning
+        const displayDays = Math.min(totalDays, 7);
+
+        for (let d = 1; d <= displayDays; d++) {
+            subjects.forEach(sub => {
+                const tr = document.createElement('tr');
+                const time = ((sub.weight / totalWeight) * dailyHrs).toFixed(1);
+                
+                tr.innerHTML = `
+                    <td>Day ${d}</td>
+                    <td><b>${sub.name}</b></td>
+                    <td>${time} Hours</td>
+                    <td>${sub.weight === 3 ? 'Intensive Problem Solving' : 'Review & Practice'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('output-section').classList.remove('hidden');
+        document.getElementById('output-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // PDF Export
+    document.getElementById('download-pdf').addEventListener('click', () => {
+        const element = document.getElementById('timetable-wrapper');
+        const opt = {
+            margin: 0.5,
+            filename: 'Kits_Study_Plan.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    });
+});</script>
